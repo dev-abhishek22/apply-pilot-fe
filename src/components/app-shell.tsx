@@ -1,17 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { authApi, type User } from "@/lib/api";
 import { cn } from "@/lib/format";
 import { Icon, type IconName } from "@/components/icons";
 import { LoadingState } from "@/components/ui";
 
-const navigation: Array<{ href: string; label: string; icon: IconName; active: (path: string) => boolean }> = [
+const navigation: Array<{ href: string; label: string; icon: IconName; active: (path: string, companySearchContext: boolean) => boolean }> = [
   { href: "/dashboard", label: "Overview", icon: "grid", active: (path) => path === "/dashboard" },
-  { href: "/jobs", label: "Discover jobs", icon: "search", active: (path) => path.startsWith("/jobs") || path.startsWith("/searches") },
+  { href: "/jobs", label: "Discover jobs", icon: "search", active: (path, companySearchContext) => path.startsWith("/jobs") || path.startsWith("/searches") && !companySearchContext },
+  { href: "/companies", label: "Company search", icon: "briefcase", active: (path, companySearchContext) => path.startsWith("/companies") || companySearchContext },
   { href: "/applications", label: "Applications", icon: "send", active: (path) => path.startsWith("/applications") },
+  { href: "/form-answers", label: "Form answers", icon: "file", active: (path) => path.startsWith("/form-answers") },
   { href: "/profile", label: "Profile", icon: "user", active: (path) => path.startsWith("/profile") },
   { href: "/connections", label: "Connections", icon: "link", active: (path) => path.startsWith("/connections") },
   { href: "/settings", label: "Settings", icon: "settings", active: (path) => path.startsWith("/settings") },
@@ -19,6 +21,7 @@ const navigation: Array<{ href: string; label: string; icon: IconName; active: (
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
@@ -46,6 +49,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const initials = (user.name ?? user.display_name ?? user.email)
     .split(/\s|@/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase()).join("");
+  const companySearchContext = pathname.startsWith("/searches") && searchParams.get("from") === "companies";
 
   return (
     <div className="app-frame">
@@ -57,7 +61,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <nav className="side-nav" aria-label="Primary navigation">
           <p className="nav-label">Workspace</p>
           {navigation.map((item) => (
-            <Link key={item.href} href={item.href} className={cn("nav-item", item.active(pathname) && "nav-item-active")}>
+            <Link key={item.href} href={item.href} className={cn("nav-item", item.active(pathname, companySearchContext) && "nav-item-active")}>
               <Icon name={item.icon}/><span>{item.label}</span>
             </Link>
           ))}

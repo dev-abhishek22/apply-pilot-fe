@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>ApplyPilot</title>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="#ed7043" stroke="#d65d32" stroke-width="2"/>
+  <rect x="15" y="34" width="8" height="16" rx="4" fill="#fff" opacity=".72"/>
+  <rect x="28" y="17" width="8" height="33" rx="4" fill="#fff"/>
+  <rect x="41" y="27" width="8" height="23" rx="4" fill="#fff" opacity=".86"/>
+</svg>

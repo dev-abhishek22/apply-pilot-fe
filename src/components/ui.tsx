@@ -18,9 +18,9 @@ export function Button({
 }) {
   return (
     <button
+      {...props}
       className={cn("button", `button-${variant}`, `button-${size}`, className)}
       disabled={loading || props.disabled}
-      {...props}
     >
       {loading && <span className="spinner spinner-small" />}
       {children}
@@ -75,6 +75,49 @@ export function EmptyState({ icon = "spark", title, copy, action }: {
 
 export function LoadingState({ label = "Loading" }: { label?: string }) {
   return <div className="loading-state"><span className="spinner"/><span>{label}</span></div>;
+}
+
+export function Pagination({
+  page,
+  pages,
+  total,
+  pageSize,
+  onPageChange,
+  onPageSizeChange,
+  label = "items",
+  pageSizeOptions = [10, 25, 50, 100],
+}: {
+  page: number;
+  pages: number;
+  total: number;
+  pageSize: number;
+  onPageChange: (page: number) => void;
+  onPageSizeChange: (pageSize: number) => void;
+  label?: string;
+  pageSizeOptions?: number[];
+}) {
+  if (total <= 0) return null;
+  const safePages = Math.max(1, pages);
+  const safePage = Math.min(Math.max(1, page), safePages);
+  const first = (safePage - 1) * pageSize + 1;
+  const last = Math.min(total, safePage * pageSize);
+  const sizes = Array.from(new Set([...pageSizeOptions, pageSize])).sort((a, b) => a - b);
+
+  return <nav className="pagination" aria-label={`${label} pagination`}>
+    <span className="pagination-summary">Showing <strong>{first}–{last}</strong> of <strong>{total}</strong> {label}</span>
+    <div className="pagination-controls">
+      <button type="button" onClick={() => onPageChange(1)} disabled={safePage === 1} aria-label="First page">First</button>
+      <button type="button" onClick={() => onPageChange(safePage - 1)} disabled={safePage === 1} aria-label="Previous page">Previous</button>
+      <span>Page <strong>{safePage}</strong> of <strong>{safePages}</strong></span>
+      <button type="button" onClick={() => onPageChange(safePage + 1)} disabled={safePage === safePages} aria-label="Next page">Next</button>
+      <button type="button" onClick={() => onPageChange(safePages)} disabled={safePage === safePages} aria-label="Last page">Last</button>
+    </div>
+    <label className="pagination-size">Per page
+      <select value={pageSize} onChange={(event) => onPageSizeChange(Number(event.target.value))}>
+        {sizes.map((size) => <option value={size} key={size}>{size}</option>)}
+      </select>
+    </label>
+  </nav>;
 }
 
 export function ErrorState({ message, retry }: { message: string; retry?: () => void }) {

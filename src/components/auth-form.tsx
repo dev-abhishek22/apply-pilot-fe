@@ -12,6 +12,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [rememberMe, setRememberMe] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -22,7 +23,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
     setLoading(true);
     try {
       if (mode === "signup") await authApi.signup({ name, email, password });
-      else await authApi.login({ email, password });
+      else await authApi.login({ email, password, remember_me: rememberMe });
       router.push("/dashboard");
       router.refresh();
     } catch (reason) {
@@ -46,6 +47,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
           {mode === "signup" && <Field label="Your name"><input className="input" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" required placeholder="Abhishek Srivastava"/></Field>}
           <Field label="Email address"><input className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required placeholder="you@example.com"/></Field>
           <Field label="Password" hint={mode === "signup" ? "At least 8 characters. Stored as a secure hash." : undefined}><input className="input" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === "signup" ? "new-password" : "current-password"} required placeholder="••••••••••••"/></Field>
+          {mode === "login" && <label className="check-line"><input type="checkbox" checked={rememberMe} onChange={(event) => setRememberMe(event.target.checked)}/>Remember me for 7 days</label>}
           {error && <div className="form-alert"><Icon name="warning"/>{error}</div>}
           <Button type="submit" size="lg" loading={loading}>{mode === "signup" ? "Create workspace" : "Sign in"}<Icon name="arrow"/></Button>
         </form>
